@@ -1,0 +1,2172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Monthly Method — Monthly Rebrand Dashboard</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232d2358'/%3E%3Crect x='14' y='18' width='36' height='32' rx='6' fill='none' stroke='%23ece7f5' stroke-width='3.5'/%3E%3Cpath d='M14 28h36M24 14v8M40 14v8' stroke='%23ece7f5' stroke-width='3.5' stroke-linecap='round'/%3E%3Cpath d='M25 39l5 5 10-11' fill='none' stroke='%23ece7f5' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-app: #f6f3ef;
+      --bg-sidebar: linear-gradient(180deg, #ece7f5 0%, #f3eff8 100%);
+      --bg-card: #fdfcfa;
+      --primary: #2d2358;
+      --primary-hover: #3d3075;
+      --lavender: #e5dff5;
+      --lavender-soft: #efeaf9;
+      --lavender-border: #d2c8ea;
+      --text-main: #24202e;
+      --text-muted: #6f6a7c;
+      --border: #e5e1dc;
+      --danger: #b84a62;
+      --shadow-sm: 0 2px 8px rgba(45, 35, 88, 0.05);
+      --shadow-md: 0 10px 30px rgba(45, 35, 88, 0.08);
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-pill: 999px;
+      --transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg-app);
+      color: var(--text-main);
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+    h1, h2, h3, .serif {
+      font-family: 'Instrument Serif', Georgia, serif;
+      font-weight: 400;
+      letter-spacing: -0.01em;
+    }
+    button, input, select, textarea { font-family: inherit; color: inherit; }
+
+    /* SPLASH */
+    #splash {
+      position: fixed; inset: 0; z-index: 9999; background: var(--bg-app);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 18px; transition: opacity 0.5s ease, visibility 0.5s ease;
+    }
+    #splash.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+    .splash-ring { width: 76px; height: 76px; position: relative; display: grid; place-items: center; }
+    .splash-ring svg { width: 76px; height: 76px; transform: rotate(-90deg); }
+    .splash-ring circle { fill: none; stroke-width: 4; }
+    .splash-ring .bg { stroke: #e2dcf0; }
+    .splash-ring .fg { stroke: var(--primary); stroke-linecap: round; stroke-dasharray: 201; stroke-dashoffset: 201; animation: splashDraw 1.2s cubic-bezier(0.65, 0, 0.35, 1) forwards; }
+    @keyframes splashDraw { to { stroke-dashoffset: 35; } }
+    .splash-ring span { position: absolute; font-family: 'Instrument Serif', serif; font-size: 26px; color: var(--primary); }
+    .splash-title { font-family: 'Instrument Serif', serif; font-size: 28px; color: var(--primary); }
+    .splash-sub { font-size: 12px; color: var(--text-muted); letter-spacing: 0.08em; text-transform: uppercase; }
+
+    /* AUTH */
+    #auth-screen {
+      position: fixed; inset: 0; z-index: 900;
+      background: radial-gradient(circle at 20% 20%, #efeaf9 0%, #f6f3ef 55%, #ebe4f6 100%);
+      display: grid; place-items: center; padding: 20px;
+      transition: opacity 0.45s ease, transform 0.45s ease, visibility 0.45s;
+    }
+    #auth-screen.hidden { opacity: 0; transform: scale(0.98); visibility: hidden; pointer-events: none; }
+    .auth-card {
+      width: 100%; max-width: 420px; background: rgba(253, 252, 250, 0.92);
+      backdrop-filter: blur(12px); border: 1px solid var(--border); border-radius: 24px;
+      padding: 36px 32px; box-shadow: var(--shadow-md);
+      animation: floatUp 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes floatUp { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
+    .auth-brand { display: flex; align-items: center; gap: 10px; margin-bottom: 22px; }
+    .brand-badge { width: 36px; height: 36px; border-radius: 10px; background: var(--primary); color: #fff; display: grid; place-items: center; font-family: 'Instrument Serif', serif; font-size: 18px; }
+    .auth-card h2 { font-size: 30px; color: var(--primary); margin-bottom: 6px; }
+    .auth-card p { font-size: 14px; color: var(--text-muted); margin-bottom: 24px; line-height: 1.5; }
+    .field { margin-bottom: 14px; }
+    .field label { display: block; font-size: 12px; font-weight: 600; color: var(--text-muted); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.04em; }
+    .field input { width: 100%; padding: 12px 14px; border-radius: var(--radius-md); border: 1px solid var(--border); background: #fff; font-size: 14px; outline: none; transition: var(--transition); }
+    .field input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(45, 35, 88, 0.1); }
+    .btn-primary { width: 100%; padding: 13px 18px; border-radius: var(--radius-pill); border: none; background: var(--primary); color: #fff; font-weight: 600; font-size: 14px; cursor: pointer; transition: var(--transition); margin-top: 6px; }
+    .btn-primary:hover { background: var(--primary-hover); transform: translateY(-1px); box-shadow: 0 6px 16px rgba(45, 35, 88, 0.22); }
+    .auth-divider { display: flex; align-items: center; gap: 10px; margin: 16px 0; color: var(--text-muted); font-size: 12px; }
+    .auth-divider::before, .auth-divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+    .btn-outline { width: 100%; padding: 11px 16px; border-radius: var(--radius-pill); border: 1px solid var(--lavender-border); background: var(--lavender-soft); color: var(--primary); font-weight: 600; font-size: 13.5px; cursor: pointer; transition: var(--transition); }
+    .btn-outline:hover { background: var(--lavender); transform: translateY(-1px); }
+
+    /* APP */
+    #app { display: grid; grid-template-columns: 248px 1fr; height: 100vh; width: 100vw; opacity: 0; transition: opacity 0.5s ease; }
+    #app.ready { opacity: 1; }
+    .sidebar {
+      background: var(--bg-sidebar); border-right: 1px solid rgba(210, 200, 234, 0.45);
+      padding: 24px 18px 18px; display: flex; flex-direction: column; justify-content: space-between; overflow-y: auto;
+    }
+    .sidebar-brand { font-family: 'Instrument Serif', serif; font-size: 23px; color: var(--primary); padding: 0 8px 18px; }
+    .nav-list { display: flex; flex-direction: column; gap: 4px; }
+    .nav-item {
+      display: flex; align-items: center; gap: 11px; padding: 10px 12px; border-radius: var(--radius-md);
+      border: 1.5px solid transparent; background: transparent; color: var(--text-muted); font-size: 14px;
+      font-weight: 500; cursor: pointer; transition: var(--transition); text-align: left; width: 100%;
+    }
+    .nav-item svg { width: 17px; height: 17px; stroke-width: 1.8; flex-shrink: 0; }
+    .nav-item:hover { color: var(--primary); background: rgba(255,255,255,0.55); }
+    .nav-item.active { background: #fdfcfa; color: var(--primary); font-weight: 600; border-color: var(--primary); box-shadow: var(--shadow-sm); }
+    .sidebar-bottom { margin-top: 18px; display: flex; flex-direction: column; gap: 12px; }
+    .progress-card { background: #fdfcfa; border: 1px solid var(--border); border-radius: var(--radius-md); padding: 14px; box-shadow: var(--shadow-sm); }
+    .progress-card .label { font-size: 10px; font-weight: 700; letter-spacing: 0.08em; color: var(--text-muted); text-transform: uppercase; margin-bottom: 4px; }
+    .progress-card .day-count { font-family: 'Instrument Serif', serif; font-size: 21px; color: var(--text-main); margin-bottom: 8px; }
+    .progress-bar { height: 6px; border-radius: 99px; background: #eae6f2; overflow: hidden; margin-bottom: 6px; }
+    .progress-bar > div { height: 100%; background: var(--primary); border-radius: 99px; transition: width 0.4s ease; }
+    .progress-card .sub { font-size: 11px; color: var(--text-muted); }
+    .sidebar-footer { display: flex; align-items: center; justify-content: space-between; font-size: 11px; color: var(--text-muted); padding: 0 6px; }
+    .logout-btn { background: none; border: none; color: var(--primary); font-weight: 600; font-size: 11px; cursor: pointer; text-decoration: underline; }
+
+    .main-area { overflow-y: auto; padding: 28px 38px 48px; position: relative; }
+    .view { max-width: 1120px; margin: 0 auto; display: none; animation: viewIn 0.35s cubic-bezier(0.22, 1, 0.36, 1); }
+    .view.active { display: block; }
+    @keyframes viewIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    .page-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 24px; flex-wrap: wrap; }
+    .page-header h1 { font-size: 38px; color: var(--text-main); line-height: 1.1; margin-bottom: 6px; }
+    .page-header p { font-size: 13.5px; color: var(--text-muted); }
+
+    .card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 22px; box-shadow: var(--shadow-sm); transition: var(--transition); }
+    .card:hover { box-shadow: var(--shadow-md); }
+    .section-label { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 12px; }
+
+    /* HOME + MONTH CALENDAR */
+    .home-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 22px; gap: 20px; }
+    .affirmation-box { text-align: right; max-width: 360px; }
+    .affirmation-box .section-label { margin-bottom: 4px; }
+    .affirmation-quote { font-family: 'Instrument Serif', serif; font-style: italic; font-size: 21px; color: var(--primary); }
+    .home-grid { display: grid; grid-template-columns: 1.65fr 1fr; gap: 22px; }
+
+    .cal-header-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+    .month-nav { display: flex; align-items: center; gap: 8px; }
+    .month-title { font-family: 'Instrument Serif', serif; font-size: 26px; min-width: 175px; text-align: center; }
+    .nav-arrow {
+      width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--border); background: #fff;
+      display: grid; place-items: center; cursor: pointer; transition: var(--transition); font-size: 15px; color: var(--primary);
+    }
+    .nav-arrow:hover { background: var(--lavender-soft); border-color: var(--primary); }
+
+    .task-banner {
+      background: linear-gradient(90deg, #e2dcf4 0%, #ede8f9 100%);
+      border: 1px solid var(--lavender-border); border-radius: var(--radius-md);
+      padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; gap: 10px;
+    }
+    .task-banner .task-meta { font-size: 10.5px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--primary); margin-bottom: 3px; }
+    .task-banner .task-title { font-family: 'Instrument Serif', serif; font-size: 20px; color: var(--text-main); }
+
+    .btn-pill { padding: 8px 15px; border-radius: var(--radius-pill); border: 1px solid var(--primary); background: transparent; color: var(--primary); font-size: 12.5px; font-weight: 600; cursor: pointer; transition: var(--transition); white-space: nowrap; }
+    .btn-pill:hover { background: var(--primary); color: #fff; }
+    .btn-pill.solid { background: var(--primary); color: #fff; }
+    .btn-pill.solid:hover { background: var(--primary-hover); }
+    .btn-pill.active-chip { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .cal-weekdays { display: grid; grid-template-columns: repeat(7, 1fr); gap: 7px; margin-bottom: 7px; }
+    .cal-weekday { text-align: center; font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); padding: 4px 0; }
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 7px; margin-bottom: 18px; }
+    .day-cell {
+      aspect-ratio: 1 / 0.92; border-radius: 10px; border: 1px solid var(--border); background: #f5f2ee;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+      font-size: 13px; font-weight: 500; color: var(--text-muted); cursor: pointer; transition: var(--transition);
+      position: relative; user-select: none; padding: 2px;
+    }
+    .day-cell:hover { border-color: var(--primary); transform: scale(1.04); }
+    .day-cell.other-month { opacity: 0.42; background: #f8f6f3; }
+    .day-cell.done { background: var(--primary); border-color: var(--primary); color: #fff; font-weight: 600; }
+    .day-cell.today { border: 2px solid var(--primary); color: var(--primary); font-weight: 700; background: var(--lavender-soft); }
+    .day-cell.selected { box-shadow: 0 0 0 3px rgba(45, 35, 88, 0.25); }
+    .day-cell.done.today, .day-cell.done.selected { background: var(--primary); color: #fff; }
+    .day-cell .mini-check { font-size: 10px; line-height: 1; opacity: 0.9; }
+    .day-cell .today-dot { width: 5px; height: 5px; border-radius: 50%; background: currentColor; position: absolute; bottom: 4px; }
+
+    .stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; padding-top: 14px; border-top: 1px solid var(--border); text-align: center; }
+    .stat-box .num { font-family: 'Instrument Serif', serif; font-size: 24px; color: var(--text-main); }
+    .stat-box .lbl { font-size: 10px; font-weight: 700; letter-spacing: 0.06em; color: var(--text-muted); text-transform: uppercase; margin-top: 2px; }
+
+    .stack { display: flex; flex-direction: column; gap: 18px; }
+
+    /* FIX #1: Named Habit Checkboxes */
+    .habit-mini-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 11px 0; border-bottom: 1px solid var(--border); gap: 12px;
+    }
+    .habit-mini-row:last-child { border-bottom: none; padding-bottom: 2px; }
+    .habit-check-label {
+      display: flex; align-items: center; gap: 10px; cursor: pointer; flex: 1;
+    }
+    .habit-name-text { font-size: 14px; font-weight: 600; color: var(--text-main); }
+    .habit-sub-text { font-size: 11.5px; color: var(--text-muted); display: block; margin-top: 1px; }
+    .water-glasses { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+    .glass-btn { width: 16px; height: 20px; border-radius: 3px 3px 6px 6px; border: 1.5px solid #9e97b8; background: transparent; cursor: pointer; transition: var(--transition); padding: 0; }
+    .glass-btn.filled { background: #d5cbf0; border-color: var(--primary); }
+    .counter-controls { display: flex; align-items: center; gap: 6px; margin-top: 6px; }
+    .mini-btn { padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); background: #fff; font-size: 12px; cursor: pointer; font-weight: 600; color: var(--primary); }
+    .mini-btn:hover { background: var(--lavender-soft); }
+
+    .check-box-label {
+      display: inline-flex; align-items: center; gap: 8px; cursor: pointer;
+      padding: 5px 10px; border-radius: 8px; border: 1px solid var(--border); background: #fff;
+      font-size: 12.5px; font-weight: 600; color: var(--text-main); transition: var(--transition);
+    }
+    .check-box-label:hover { border-color: var(--primary); background: var(--lavender-soft); }
+    .check-box-label input[type="checkbox"] {
+      width: 16px; height: 16px; accent-color: var(--primary); cursor: pointer;
+    }
+    .check-box-label.checked {
+      background: var(--primary); color: #fff; border-color: var(--primary);
+    }
+
+    .focus-widget-num { font-family: 'Instrument Serif', serif; font-size: 40px; color: var(--text-main); line-height: 1; margin-bottom: 6px; }
+    .focus-widget-num small { font-family: 'Inter', sans-serif; font-size: 14px; color: var(--text-muted); font-weight: 500; }
+
+    /* HABITS */
+    .habits-layout { display: grid; grid-template-columns: 1.5fr 1fr; gap: 22px; }
+    .tabs-row { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+    .tab-btn { padding: 7px 14px; border-radius: var(--radius-pill); border: 1px solid var(--border); background: transparent; font-size: 12.5px; font-weight: 600; color: var(--text-muted); cursor: pointer; transition: var(--transition); }
+    .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .habit-row { background: #fff; border: 1px solid var(--border); border-radius: var(--radius-md); padding: 14px 16px; margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; gap: 12px; transition: var(--transition); }
+    .habit-row:hover { border-color: var(--lavender-border); }
+    .habit-dots { display: flex; gap: 5px; margin-top: 6px; }
+    .h-dot { width: 9px; height: 9px; border-radius: 50%; background: #e2ddd7; }
+    .h-dot.done { background: var(--primary); }
+    .icon-x { background: none; border: none; color: #a49eb2; cursor: pointer; font-size: 16px; padding: 4px 6px; border-radius: 6px; transition: var(--transition); }
+    .icon-x:hover { color: var(--danger); background: #f9eef0; }
+
+    .form-group { margin-bottom: 12px; }
+    .form-group label { display: block; font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--text-muted); margin-bottom: 5px; }
+    .form-group input, .form-group select, .form-group textarea {
+      width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border);
+      background: #fff; font-size: 13.5px; outline: none; transition: var(--transition);
+    }
+    .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: var(--primary); }
+    .chip-wrap { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .chip { padding: 7px 13px; border-radius: var(--radius-pill); border: 1px solid var(--lavender-border); background: #fff; font-size: 12px; font-weight: 500; color: var(--text-main); cursor: pointer; transition: var(--transition); }
+    .chip:hover { background: var(--lavender-soft); border-color: var(--primary); transform: translateY(-1px); }
+
+    /* MONTHLY HISTORY TABLE (HABITS) */
+    .history-table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; }
+    .history-table th, .history-table td { padding: 9px 10px; border-bottom: 1px solid var(--border); text-align: left; }
+    .history-table th { font-size: 11px; text-transform: uppercase; color: var(--text-muted); letter-spacing: 0.05em; }
+    .badge-done { display: inline-block; padding: 2px 8px; border-radius: 99px; background: var(--lavender-soft); color: var(--primary); font-weight: 600; font-size: 11.5px; }
+    .badge-miss { display: inline-block; padding: 2px 8px; border-radius: 99px; background: #f3e4e8; color: #7c2d42; font-weight: 600; font-size: 11.5px; }
+
+    /* VISION */
+    .vision-dropzone {
+      border: 1.5px dashed #c9c2dc; border-radius: var(--radius-md); min-height: 190px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+      padding: 24px; background: #faf8f5; cursor: pointer; transition: var(--transition); overflow: hidden; margin-bottom: 12px;
+    }
+    .vision-dropzone:hover { border-color: var(--primary); background: var(--lavender-soft); }
+    .vision-dropzone img { max-width: 100%; max-height: 320px; border-radius: 10px; object-fit: contain; }
+    .sticky-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 16px; margin-top: 14px; }
+    .sticky-note { padding: 20px 18px; border-radius: 10px; min-height: 115px; display: flex; flex-direction: column; justify-content: space-between; font-family: 'Instrument Serif', serif; font-size: 18px; line-height: 1.3; box-shadow: 0 4px 12px rgba(0,0,0,0.04); transition: var(--transition); }
+    .sticky-note:hover { transform: translateY(-3px) rotate(-0.5deg); }
+    .sticky-note.lavender { background: #dcd4f0; color: #2c2354; }
+    .sticky-note.sage { background: #e9e5dc; color: #2f2b24; }
+    .sticky-note.blush { background: #f3e4e8; color: #4d2c38; }
+    .sticky-note .del-note { align-self: flex-end; background: none; border: none; font-size: 11px; font-family: 'Inter', sans-serif; color: rgba(0,0,0,0.45); cursor: pointer; }
+
+    /* WORKBOOK EDITABLE */
+    .workbook-week { background: #fff; border: 1px solid var(--border); border-radius: var(--radius-md); padding: 18px; margin-bottom: 14px; }
+    .workbook-week-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; }
+    .workbook-task { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1px dashed #eee9e2; font-size: 14px; }
+    .workbook-task:last-of-type { border-bottom: none; }
+    .workbook-task.done .task-text { text-decoration: line-through; color: var(--text-muted); }
+    .add-task-inline { display: flex; gap: 8px; margin-top: 10px; }
+    .add-task-inline input { flex: 1; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border); font-size: 13px; }
+
+    /* FOCUS */
+    .focus-layout { display: grid; grid-template-columns: 1.25fr 1fr; gap: 24px; }
+    .timer-center { display: flex; flex-direction: column; align-items: center; padding: 20px 0 10px; }
+    .timer-ring-wrap { position: relative; width: 230px; height: 230px; display: grid; place-items: center; margin-bottom: 18px; }
+    .timer-ring-wrap svg { width: 230px; height: 230px; transform: rotate(-90deg); }
+    .timer-ring-wrap circle { fill: none; stroke-width: 7; }
+    .timer-ring-wrap .track { stroke: #e6e1ef; }
+    .timer-ring-wrap .progress { stroke: var(--primary); stroke-linecap: round; stroke-dasharray: 628.3; stroke-dashoffset: 0; transition: stroke-dashoffset 1s linear; }
+    .timer-readout { position: absolute; text-align: center; }
+    .timer-readout .time { font-family: 'Instrument Serif', serif; font-size: 46px; color: var(--primary); line-height: 1; }
+    .timer-readout .status { font-size: 11px; font-weight: 700; letter-spacing: 0.1em; color: var(--text-muted); margin-top: 6px; text-transform: uppercase; }
+    .focus-controls { display: flex; gap: 10px; justify-content: center; margin-top: 14px; }
+
+    .local-track-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; background: #fff; margin-bottom: 8px;
+    }
+    .local-track-item.playing { border-color: var(--primary); background: var(--lavender-soft); }
+
+    /* LISTS */
+    .journal-entry { background: #fff; border: 1px solid var(--border); border-radius: var(--radius-md); padding: 16px; margin-bottom: 12px; }
+    .journal-entry .meta { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-muted); margin-bottom: 6px; }
+    .goal-card { background: #fff; border: 1px solid var(--border); border-radius: var(--radius-md); padding: 16px; display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 10px; }
+    .date-pill { display: inline-block; padding: 2px 9px; border-radius: 99px; background: var(--lavender-soft); color: var(--primary); font-size: 11px; font-weight: 600; margin-left: 6px; }
+
+    #toast {
+      position: fixed; bottom: 24px; right: 24px; background: var(--primary); color: #fff;
+      padding: 11px 18px; border-radius: var(--radius-pill); font-size: 13px; font-weight: 500;
+      box-shadow: 0 8px 24px rgba(45, 35, 88, 0.25); transform: translateY(80px); opacity: 0;
+      transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1); z-index: 2000; pointer-events: none;
+    }
+    #toast.show { transform: translateY(0); opacity: 1; }
+
+    @media (max-width: 960px) {
+      #app { grid-template-columns: 1fr; }
+      .sidebar { position: fixed; bottom: 0; left: 0; right: 0; top: auto; z-index: 500; flex-direction: row; align-items: center; padding: 8px 12px; border-right: none; border-top: 1px solid var(--lavender-border); }
+      .sidebar-brand, .sidebar-bottom { display: none; }
+      .nav-list { flex-direction: row; overflow-x: auto; width: 100%; gap: 6px; }
+      .nav-item { flex-direction: column; gap: 3px; font-size: 10.5px; padding: 6px 10px; white-space: nowrap; }
+      .main-area { padding: 20px 16px 90px; }
+      .home-grid, .habits-layout, .focus-layout { grid-template-columns: 1fr; }
+      .home-top { flex-direction: column; }
+      .affirmation-box { text-align: left; }
+      .cal-grid { gap: 4px; }
+      .day-cell { font-size: 11px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- SPLASH -->
+  <div id="splash">
+    <div class="splash-ring">
+      <svg viewBox="0 0 76 76">
+        <circle class="bg" cx="38" cy="38" r="32"></circle>
+        <circle class="fg" cx="38" cy="38" r="32"></circle>
+      </svg>
+      <span>M</span>
+    </div>
+    <div class="splash-title">The Monthly Method</div>
+    <div class="splash-sub">Preparing your calendar...</div>
+  </div>
+
+  <!-- AUTH -->
+  <div id="auth-screen" class="hidden">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <div class="brand-badge">M</div>
+        <span class="serif" style="font-size:21px;color:var(--primary);">The Monthly Method</span>
+      </div>
+      <h2>Welcome back</h2>
+      <p>Sign in to access your monthly rebrand dashboard, calendar tracker, habits, vision board, and focus space.</p>
+      <form id="login-form">
+        <div class="field">
+          <label for="login-name">Your Name</label>
+          <input id="login-name" type="text" value="Valeria" placeholder="e.g. Valeria" required />
+        </div>
+        <div class="field">
+          <label for="login-email">Email</label>
+          <input id="login-email" type="email" value="valeria@monthlymethod.co" placeholder="you@example.com" required />
+        </div>
+        <div class="field">
+          <label for="login-pass">Password</label>
+          <input id="login-pass" type="password" value="••••••••" placeholder="Enter password" required />
+        </div>
+        <button type="submit" class="btn-primary">Enter Dashboard</button>
+      </form>
+      <div class="auth-divider">or</div>
+      <button type="button" class="btn-outline" id="demo-login-btn">Continue with Demo Account (Valeria)</button>
+    </div>
+  </div>
+
+  <!-- APP -->
+  <div id="app">
+    <aside class="sidebar">
+      <div>
+        <div class="sidebar-brand">The Monthly Method</div>
+        <nav class="nav-list" id="nav-list">
+          <button class="nav-item active" data-view="home">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>
+            Calendar
+          </button>
+          <button class="nav-item" data-view="goals">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>
+            My Goals
+          </button>
+          <button class="nav-item" data-view="habits">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20 6L9 17l-5-5"/></svg>
+            My Habits
+          </button>
+          <button class="nav-item" data-view="vision">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg>
+            My Vision
+          </button>
+          <button class="nav-item" data-view="workbook">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+            My Workbook
+          </button>
+          <button class="nav-item" data-view="journal">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+            My Journal
+          </button>
+          <button class="nav-item" data-view="focus">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            Focus
+          </button>
+        </nav>
+      </div>
+      <div class="sidebar-bottom">
+        <div class="progress-card">
+          <div class="label">Monthly Progress</div>
+          <div class="day-count" id="side-month-title">December 2026</div>
+          <div class="progress-bar"><div id="side-progress-fill" style="width: 20%"></div></div>
+          <div class="sub" id="side-days-complete">0 of 31 days complete</div>
+        </div>
+        <div class="sidebar-footer">
+          <span>Privacy &amp; Terms</span>
+          <button class="logout-btn" id="logout-btn">Log out</button>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <!-- HOME / CALENDAR -->
+      <section class="view active" id="view-home">
+        <div class="home-top">
+          <div>
+            <h1 id="welcome-heading">Welcome back, Valeria.</h1>
+            <p id="welcome-sub">Select any day on the calendar to track habits and view your daily focus.</p>
+          </div>
+          <div class="affirmation-box">
+            <div class="section-label">Affirmation for Selected Day</div>
+            <div class="affirmation-quote" id="home-affirmation">“My body is strong and my energy is steady.”</div>
+          </div>
+        </div>
+
+        <div class="home-grid">
+          <div class="card">
+            <div class="cal-header-row">
+              <div class="month-nav">
+                <button class="nav-arrow" id="prev-month-btn" title="Previous month">‹</button>
+                <div class="month-title" id="calendar-month-title">December 2026</div>
+                <button class="nav-arrow" id="next-month-btn" title="Next month">›</button>
+                <button class="btn-pill" id="today-btn" style="margin-left:4px;">Today</button>
+              </div>
+              <button class="btn-pill solid" id="toggle-selected-complete-btn">Mark Selected Day Complete</button>
+            </div>
+
+            <div class="task-banner">
+              <div>
+                <div class="task-meta" id="daily-task-meta">Week 1 · Focus Module</div>
+                <div class="task-title" id="daily-task-title">Clarity & Audit</div>
+              </div>
+              <button class="btn-pill" onclick="switchView('workbook')">Open workbook</button>
+            </div>
+
+            <div class="cal-weekdays">
+              <div class="cal-weekday">Mon</div>
+              <div class="cal-weekday">Tue</div>
+              <div class="cal-weekday">Wed</div>
+              <div class="cal-weekday">Thu</div>
+              <div class="cal-weekday">Fri</div>
+              <div class="cal-weekday">Sat</div>
+              <div class="cal-weekday">Sun</div>
+            </div>
+            <div class="cal-grid" id="calendar-grid"></div>
+
+            <div class="stats-row">
+              <div class="stat-box">
+                <div class="num" id="stat-month-done">0</div>
+                <div class="lbl">Days Done</div>
+              </div>
+              <div class="stat-box">
+                <div class="num" id="stat-streak">0</div>
+                <div class="lbl">Current Streak</div>
+              </div>
+              <div class="stat-box">
+                <div class="num" id="stat-focus-month">0</div>
+                <div class="lbl">Focus Blocks</div>
+              </div>
+              <div class="stat-box">
+                <div class="num" id="stat-month-left">0</div>
+                <div class="lbl">Days Left</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="stack">
+            <div class="card">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                <div class="section-label" id="selected-day-habits-label" style="margin:0;">Today's Habits</div>
+                <button class="btn-pill" style="padding:4px 10px;font-size:11px;" onclick="switchView('habits')">Manage</button>
+              </div>
+              <div id="home-habits-list"></div>
+            </div>
+
+            <div class="card" style="cursor:pointer;" onclick="switchView('focus')">
+              <div class="section-label">Focus Block</div>
+              <div class="focus-widget-num">90 <small>minutes</small></div>
+              <p style="font-size:13px;color:var(--text-muted);line-height:1.45;">One task. No distractions. Lock in and take one step closer today.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- GOALS (FIX #2: Date selection + date display) -->
+      <section class="view" id="view-goals">
+        <div class="page-header">
+          <div>
+            <h1>My goals</h1>
+            <p>Define what your monthly rebrand looks like in tangible milestones with target dates.</p>
+          </div>
+        </div>
+        <div class="card" style="margin-bottom:20px;">
+          <div class="section-label">Add a Goal</div>
+          <form id="goal-form" style="display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:10px;align-items:end;">
+            <div class="form-group" style="margin:0;">
+              <label>Goal Description</label>
+              <input id="goal-input" type="text" placeholder="e.g. Launch my rebranded portfolio & 10 clients" required />
+            </div>
+            <div class="form-group" style="margin:0;">
+              <label>Category</label>
+              <select id="goal-cat">
+                <option>Business</option>
+                <option>Health</option>
+                <option>Mindset</option>
+                <option>Lifestyle</option>
+              </select>
+            </div>
+            <div class="form-group" style="margin:0;">
+              <label>Target Date</label>
+              <input id="goal-date" type="date" required />
+            </div>
+            <button type="submit" class="btn-pill solid" style="padding:11px 20px;">Add Goal</button>
+          </form>
+        </div>
+        <div id="goals-list"></div>
+      </section>
+
+      <!-- HABITS (FIX #3: Current date display + monthly history + 7-day history) -->
+      <section class="view" id="view-habits">
+        <div class="page-header">
+          <div>
+            <h1>My habits</h1>
+            <p>Habits are logged per calendar day. Switch tabs below to view history across the month.</p>
+          </div>
+        </div>
+        <div class="habits-layout">
+          <div>
+            <div class="card">
+              <div class="tabs-row">
+                <button class="tab-btn active" id="hab-tab-selected">Dec 22, 2026</button>
+                <button class="tab-btn" id="hab-tab-7">7-Day History</button>
+                <button class="tab-btn" id="hab-tab-month">Monthly History</button>
+              </div>
+              <div id="habits-full-list"></div>
+            </div>
+
+            <div class="card" style="margin-top:18px;">
+              <div class="section-label">Quick Add — Pick What Fits You</div>
+              <div class="chip-wrap" id="quick-habits-wrap"></div>
+            </div>
+          </div>
+
+          <div class="card" style="align-self:start;">
+            <div class="section-label">Add a Habit</div>
+            <form id="habit-form">
+              <div class="form-group">
+                <label>Name</label>
+                <input id="habit-name" type="text" placeholder="e.g. Read 10 pages" required />
+              </div>
+              <div class="form-group">
+                <label>Type</label>
+                <select id="habit-type">
+                  <option value="check">Check-off</option>
+                  <option value="counter">Counter</option>
+                </select>
+              </div>
+              <div class="form-group" id="habit-goal-group" style="display:none;">
+                <label>Daily Goal (number)</label>
+                <input id="habit-goal" type="number" value="8" min="1" max="500" />
+              </div>
+              <div class="form-group" id="habit-unit-group" style="display:none;">
+                <label>Unit</label>
+                <input id="habit-unit" type="text" placeholder="glasses, g, min" value="glasses" />
+              </div>
+              <button type="submit" class="btn-primary" style="margin-top:4px;">Add Habit</button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- VISION -->
+      <section class="view" id="view-vision">
+        <div class="page-header">
+          <div>
+            <h1>My vision</h1>
+            <p>Upload your finished vision board image, then pin the affirmations that anchor your month.</p>
+          </div>
+        </div>
+        <div class="card" style="margin-bottom:20px;">
+          <div class="section-label">My Vision Board</div>
+          <div class="vision-dropzone" id="vision-dropzone">
+            <div id="vision-placeholder">
+              <div class="serif" style="font-size:22px;margin-bottom:6px;">Drop your vision board here</div>
+              <p style="font-size:13px;color:var(--text-muted);">Click to upload an image (PNG or JPG) from your device</p>
+            </div>
+            <img id="vision-preview" style="display:none;" alt="Vision Board" />
+            <input type="file" id="vision-file" accept="image/*" style="display:none;" />
+          </div>
+          <div style="display:flex;justify-content:flex-end;">
+            <button class="btn-pill" id="remove-vision-btn" style="display:none;">Remove Image</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="section-label">My Affirmations</div>
+          <form id="affirmation-form" style="display:flex;gap:10px;margin-bottom:14px;">
+            <input id="affirmation-input" type="text" placeholder="Write a new affirmation..." style="flex:1;padding:10px 14px;border-radius:10px;border:1px solid var(--border);" required />
+            <button type="submit" class="btn-pill solid">Add affirmation</button>
+          </form>
+          <div class="sticky-grid" id="affirmations-grid"></div>
+        </div>
+      </section>
+
+      <!-- WORKBOOK (FIX #4: Editable + Month-wise 4 weeks + switch months) -->
+      <section class="view" id="view-workbook">
+        <div class="page-header">
+          <div>
+            <h1>My workbook</h1>
+            <p>Editable 4-week modules per month. Switch months to edit or review previous months.</p>
+          </div>
+          <div class="month-nav">
+            <button class="nav-arrow" id="wb-prev-month" title="Previous month">‹</button>
+            <div class="month-title" id="wb-month-title" style="font-size:22px;min-width:160px;">December 2026</div>
+            <button class="nav-arrow" id="wb-next-month" title="Next month">›</button>
+          </div>
+        </div>
+        <div id="workbook-list"></div>
+      </section>
+
+      <!-- JOURNAL (FIX #5: Month-wise journal view + navigation) -->
+      <section class="view" id="view-journal">
+        <div class="page-header">
+          <div>
+            <h1>My journal</h1>
+            <p>Capture daily reflections, wins, and lessons. Filtered month-by-month.</p>
+          </div>
+          <div class="month-nav">
+            <button class="nav-arrow" id="jn-prev-month" title="Previous month">‹</button>
+            <div class="month-title" id="jn-month-title" style="font-size:22px;min-width:160px;">December 2026</div>
+            <button class="nav-arrow" id="jn-next-month" title="Next month">›</button>
+          </div>
+        </div>
+        <div class="card" style="margin-bottom:20px;">
+          <form id="journal-form">
+            <div class="form-group">
+              <label id="journal-date-label">Reflection for Selected Day</label>
+              <textarea id="journal-text" rows="3" placeholder="What shifted today? What are you proud of?" required></textarea>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+              <select id="journal-mood" style="padding:9px 12px;border-radius:10px;border:1px solid var(--border);background:#fff;">
+                <option value="Focused">Mood: Focused</option>
+                <option value="Energized">Mood: Energized</option>
+                <option value="Calm">Mood: Calm</option>
+                <option value="Reflective">Mood: Reflective</option>
+                <option value="Proud">Mood: Proud</option>
+              </select>
+              <button type="submit" class="btn-pill solid">Save Entry</button>
+            </div>
+          </form>
+        </div>
+        <div class="section-label" id="journal-month-count-label">December 2026 Entries</div>
+        <div id="journal-list"></div>
+      </section>
+
+      <!-- FOCUS (FIX #6: Removed YouTube playlist, added local device audio upload) -->
+      <section class="view" id="view-focus">
+        <div class="page-header">
+          <div>
+            <h1>90-minute focus block</h1>
+            <p>One task. No distractions. Press play and go.</p>
+          </div>
+        </div>
+        <div class="focus-layout">
+          <div class="card">
+            <div class="timer-center">
+              <div class="timer-ring-wrap">
+                <svg viewBox="0 0 230 230">
+                  <circle class="track" cx="115" cy="115" r="100"></circle>
+                  <circle class="progress" id="timer-progress" cx="115" cy="115" r="100"></circle>
+                </svg>
+                <div class="timer-readout">
+                  <div class="time" id="timer-display">90:00</div>
+                  <div class="status" id="timer-status">Ready</div>
+                </div>
+              </div>
+              <div style="width:100%;max-width:320px;">
+                <div class="form-group" style="margin-bottom:10px;">
+                  <input id="focus-task-input" type="text" placeholder="What are you working on?" style="text-align:center;" />
+                </div>
+                <div style="display:flex;gap:6px;justify-content:center;margin-bottom:8px;">
+                  <button class="chip" onclick="setTimerDuration(25)">25 min</button>
+                  <button class="chip" onclick="setTimerDuration(50)">50 min</button>
+                  <button class="chip" onclick="setTimerDuration(90)">90 min</button>
+                </div>
+                <div class="focus-controls">
+                  <button class="btn-pill solid" id="timer-start-btn" style="padding:10px 26px;">Start</button>
+                  <button class="btn-pill" id="timer-reset-btn" style="padding:10px 20px;">Reset</button>
+                </div>
+              </div>
+            </div>
+            <div style="border-top:1px solid var(--border);padding-top:16px;margin-top:10px;">
+              <div class="section-label">Recent Blocks · <span id="focus-block-count">0</span> Logged</div>
+              <div id="focus-history-list"></div>
+            </div>
+          </div>
+
+          <div class="stack">
+            <div class="card">
+              <div class="section-label">Ambient Focus Sounds (Built-in)</div>
+              <div class="chip-wrap" id="sound-buttons">
+                <button class="chip" data-sound="garden">Magical garden</button>
+                <button class="chip active-chip" data-sound="river">Gentle river</button>
+                <button class="chip" data-sound="pad">Calm pad</button>
+                <button class="chip" data-sound="ocean">Ocean waves</button>
+                <button class="chip" data-sound="brown">Brown noise</button>
+              </div>
+              <div style="margin-top:14px;display:flex;align-items:center;gap:10px;">
+                <span style="font-size:12px;color:var(--text-muted);">Volume</span>
+                <input id="sound-volume" type="range" min="0" max="1" step="0.05" value="0.4" style="flex:1;accent-color:var(--primary);" />
+              </div>
+            </div>
+
+            <!-- Local Device Music Upload -->
+            <div class="card">
+              <div class="section-label">My Device Music</div>
+              <p style="font-size:12.5px;color:var(--text-muted);margin-bottom:10px;">
+                Upload MP3, WAV, M4A, or OGG audio files from your device to play during focus sessions.
+              </p>
+              <input type="file" id="local-music-input" accept="audio/*" multiple style="display:none;" />
+              <button class="btn-pill solid" id="upload-music-btn" style="width:100%;padding:10px;">+ Add Music from Device</button>
+              <div id="local-music-list" style="margin-top:14px;"></div>
+              <audio id="local-audio-player" controls style="width:100%;margin-top:10px;display:none;"></audio>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast"></div>
+
+  <script>
+    /* ================= DATE HELPERS ================= */
+    function toISO(date) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, '0');
+      const d = String(date.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+    function parseISO(iso) {
+      const [y, m, d] = iso.split('-').map(Number);
+      return new Date(y, m - 1, d);
+    }
+    function formatShort(iso) {
+      if (!iso) return '';
+      const dt = parseISO(iso);
+      return dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    }
+    function formatShortNoYear(iso) {
+      if (!iso) return '';
+      const dt = parseISO(iso);
+      return dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    }
+    function formatMonthYear(year, month) {
+      return new Date(year, month, 1).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+    }
+    function monthKey(year, month) {
+      return `${year}-${String(month + 1).padStart(2, '0')}`;
+    }
+    function daysInMonth(year, month) {
+      return new Date(year, month + 1, 0).getDate();
+    }
+
+    const STORAGE_KEY = 'monthly_method_state_v2';
+    const TODAY = new Date();
+    const TODAY_ISO = toISO(TODAY);
+
+    /* ================= DEFAULT STATE ================= */
+    function makeDefaultWorkbookForMonth(year, month) {
+      return {
+        monthKey: monthKey(year, month),
+        weeks: [
+          {
+            id: 'wk1',
+            week: 'Week 1 · Foundation',
+            title: 'Clarity & Audit',
+            tasks: [
+              { id: 't1', text: 'Audit current habits & energy drains', done: true },
+              { id: 't2', text: 'Write your monthly intention statement', done: true }
+            ]
+          },
+          {
+            id: 'wk2',
+            week: 'Week 2 · Image',
+            title: 'Skincare Reset',
+            tasks: [
+              { id: 't3', text: 'Simplify AM & PM skincare ritual', done: false },
+              { id: 't4', text: 'Hydration & sleep consistency check-in', done: false }
+            ]
+          },
+          {
+            id: 'wk3',
+            week: 'Week 3 · Presence',
+            title: 'Voice & Visuals',
+            tasks: [
+              { id: 't5', text: 'Refresh profile photos & brand palette', done: false },
+              { id: 't6', text: 'Complete 3 deep-focus work blocks', done: false }
+            ]
+          },
+          {
+            id: 'wk4',
+            week: 'Week 4 · Momentum',
+            title: 'Systems & Boundaries',
+            tasks: [
+              { id: 't7', text: 'Set weekly non-negotiable calendar blocks', done: false },
+              { id: 't8', text: 'Review month wins & plan next month', done: false }
+            ]
+          }
+        ]
+      };
+    }
+
+    function getDefaultState() {
+      const y = TODAY.getFullYear();
+      const m = TODAY.getMonth();
+      const d = TODAY.getDate();
+      const prefix = `${y}-${String(m + 1).padStart(2, '0')}-`;
+
+      const completedDays = {};
+      for (let day = 1; day < d; day++) {
+        if (day >= d - 5 || day % 4 === 0) {
+          completedDays[`${prefix}${String(day).padStart(2, '0')}`] = true;
+        }
+      }
+
+      const habitLogs = {};
+      for (let i = 0; i <= 6; i++) {
+        const dt = new Date(y, m, d - i);
+        const key = toISO(dt);
+        habitLogs[key] = {
+          h1: { done: i % 3 !== 2 },
+          h2: { current: i === 0 ? 5 : (i % 2 === 0 ? 8 : 4) },
+          h3: { done: true },
+          h4: { done: i % 2 === 1 }
+        };
+      }
+
+      const focusHistory = [
+        { id: 'f1', dateISO: `${prefix}${String(Math.max(1, d)).padStart(2, '0')}`, task: 'Brand messaging draft', minutes: 90 },
+        { id: 'f2', dateISO: `${prefix}${String(Math.max(1, d - 1)).padStart(2, '0')}`, task: 'Skincare routine research', minutes: 90 },
+        { id: 'f3', dateISO: `${prefix}${String(Math.max(1, d - 2)).padStart(2, '0')}`, task: 'Website layout wireframe', minutes: 90 }
+      ];
+
+      const currentMK = monthKey(y, m);
+      const prevDate = new Date(y, m - 1, 1);
+      const prevMK = monthKey(prevDate.getFullYear(), prevDate.getMonth());
+
+      const workbooksByMonth = {};
+      workbooksByMonth[currentMK] = makeDefaultWorkbookForMonth(y, m);
+      workbooksByMonth[prevMK] = makeDefaultWorkbookForMonth(prevDate.getFullYear(), prevDate.getMonth());
+
+      return {
+        user: { name: 'Valeria', email: 'valeria@monthlymethod.co' },
+        viewYear: y,
+        viewMonth: m,
+        workbookYear: y,
+        workbookMonth: m,
+        journalYear: y,
+        journalMonth: m,
+        selectedDate: TODAY_ISO,
+        completedDays,
+        habitLogs,
+        habits: [
+          { id: 'h1', name: 'Morning routine', type: 'check' },
+          { id: 'h2', name: 'Water', type: 'counter', goal: 8, unit: 'glasses' },
+          { id: 'h3', name: 'Vitamins', type: 'check' },
+          { id: 'h4', name: 'Workout', type: 'check' }
+        ],
+        goals: [
+          { id: 'g1', text: 'Rebrand my website & visual identity', category: 'Business', targetDate: `${prefix}${String(Math.min(28, d + 5)).padStart(2, '0')}`, done: true },
+          { id: 'g2', text: 'Build a consistent 6am morning routine', category: 'Health', targetDate: TODAY_ISO, done: false },
+          { id: 'g3', text: 'Land 3 dream clients or offers', category: 'Business', targetDate: `${prefix}${String(Math.min(28, d + 12)).padStart(2, '0')}`, done: false }
+        ],
+        visionImage: null,
+        affirmations: [
+          { id: 'a1', text: 'I build a business that supports the life I want.', color: 'lavender' },
+          { id: 'a2', text: 'My body is strong and my energy is steady.', color: 'sage' },
+          { id: 'a3', text: 'I follow through on the promises I make to myself.', color: 'blush' }
+        ],
+        workbooksByMonth,
+        journal: [
+          {
+            id: 'j1',
+            dateISO: `${prefix}${String(Math.max(1, d - 1)).padStart(2, '0')}`,
+            mood: 'Focused',
+            text: 'Stayed off social media in the morning and finished my skincare reset list. Feeling much calmer.'
+          },
+          {
+            id: 'j2',
+            dateISO: `${prefix}${String(Math.max(1, d - 2)).padStart(2, '0')}`,
+            mood: 'Proud',
+            text: 'Hit 8 glasses of water and completed a 90-minute focus block without checking my phone.'
+          },
+          {
+            id: 'j3',
+            dateISO: `${prevMK}-15`,
+            mood: 'Reflective',
+            text: 'Last month reflection: cleared out old branding assets and mapped out my next chapter.'
+          }
+        ],
+        focusHistory,
+        localTracks: [] // Metadata for uploaded device music
+      };
+    }
+
+    let state = loadState();
+    let localTrackUrls = {}; // In-memory object URLs for session playback
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return getDefaultState();
+        const parsed = JSON.parse(raw);
+        const def = getDefaultState();
+        return {
+          ...def,
+          ...parsed,
+          user: { ...def.user, ...(parsed.user || {}) },
+          workbooksByMonth: { ...def.workbooksByMonth, ...(parsed.workbooksByMonth || {}) }
+        };
+      } catch {
+        return getDefaultState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        showToast('Storage limit reached — try a smaller vision image.');
+      }
+    }
+
+    /* ================= TOAST ================= */
+    let toastTimer;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+    }
+
+    /* ================= BOOT / AUTH ================= */
+    window.addEventListener('DOMContentLoaded', () => {
+      setTimeout(() => {
+        document.getElementById('splash').classList.add('hidden');
+        const savedUser = localStorage.getItem('monthly_method_user');
+        if (savedUser) {
+          try { state.user = JSON.parse(savedUser); } catch {}
+          enterApp();
+        } else {
+          document.getElementById('auth-screen').classList.remove('hidden');
+        }
+      }, 1000);
+
+      bindAuthEvents();
+      bindNavEvents();
+      bindCalendarEvents();
+      bindGoalsEvents();
+      bindHabitsEvents();
+      bindVisionEvents();
+      bindWorkbookEvents();
+      bindJournalEvents();
+      bindFocusEvents();
+    });
+
+    function bindAuthEvents() {
+      document.getElementById('login-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('login-name').value.trim() || 'Valeria';
+        const email = document.getElementById('login-email').value.trim();
+        state.user = { name, email };
+        localStorage.setItem('monthly_method_user', JSON.stringify(state.user));
+        saveState();
+        enterApp();
+      });
+
+      document.getElementById('demo-login-btn').addEventListener('click', () => {
+        state.user = { name: 'Valeria', email: 'valeria@monthlymethod.co' };
+        localStorage.setItem('monthly_method_user', JSON.stringify(state.user));
+        saveState();
+        enterApp();
+      });
+
+      document.getElementById('logout-btn').addEventListener('click', () => {
+        localStorage.removeItem('monthly_method_user');
+        document.getElementById('app').classList.remove('ready');
+        document.getElementById('auth-screen').classList.remove('hidden');
+      });
+    }
+
+    function enterApp() {
+      document.getElementById('auth-screen').classList.add('hidden');
+      document.getElementById('app').classList.add('ready');
+      renderAll();
+    }
+
+    /* ================= NAVIGATION ================= */
+    function bindNavEvents() {
+      document.querySelectorAll('.nav-item').forEach(btn => {
+        btn.addEventListener('click', () => switchView(btn.dataset.view));
+      });
+    }
+
+    function switchView(viewName) {
+      document.querySelectorAll('.nav-item').forEach(b => {
+        b.classList.toggle('active', b.dataset.view === viewName);
+      });
+      document.querySelectorAll('.view').forEach(v => {
+        v.classList.toggle('active', v.id === `view-${viewName}`);
+      });
+      document.querySelector('.main-area').scrollTop = 0;
+    }
+
+    function renderAll() {
+      renderSidebarProgress();
+      renderHome();
+      renderGoals();
+      renderHabits();
+      renderVision();
+      renderWorkbook();
+      renderJournal();
+      renderFocus();
+    }
+
+    function getMonthPrefix(year = state.viewYear, month = state.viewMonth) {
+      return `${year}-${String(month + 1).padStart(2, '0')}-`;
+    }
+
+    function countMonthCompleted(year = state.viewYear, month = state.viewMonth) {
+      const prefix = getMonthPrefix(year, month);
+      return Object.keys(state.completedDays).filter(k => k.startsWith(prefix) && state.completedDays[k]).length;
+    }
+
+    function renderSidebarProgress() {
+      const total = daysInMonth(state.viewYear, state.viewMonth);
+      const done = countMonthCompleted(state.viewYear, state.viewMonth);
+      const pct = Math.round((done / total) * 100);
+      document.getElementById('side-month-title').textContent = formatMonthYear(state.viewYear, state.viewMonth);
+      document.getElementById('side-progress-fill').style.width = `${Math.max(4, Math.min(100, pct))}%`;
+      document.getElementById('side-days-complete').textContent = `${done} of ${total} days complete`;
+    }
+
+    /* ================= CALENDAR / HOME ================= */
+    function bindCalendarEvents() {
+      document.getElementById('prev-month-btn').addEventListener('click', () => changeMonth(-1));
+      document.getElementById('next-month-btn').addEventListener('click', () => changeMonth(1));
+      document.getElementById('today-btn').addEventListener('click', () => {
+        state.viewYear = TODAY.getFullYear();
+        state.viewMonth = TODAY.getMonth();
+        state.selectedDate = TODAY_ISO;
+        saveState();
+        renderAll();
+        showToast('Jumped to today');
+      });
+      document.getElementById('toggle-selected-complete-btn').addEventListener('click', toggleSelectedDateComplete);
+    }
+
+    function changeMonth(delta) {
+      let m = state.viewMonth + delta;
+      let y = state.viewYear;
+      if (m < 0) { m = 11; y--; }
+      if (m > 11) { m = 0; y++; }
+      state.viewMonth = m;
+      state.viewYear = y;
+
+      const prefix = getMonthPrefix(y, m);
+      if (!state.selectedDate.startsWith(prefix)) {
+        const dayToSelect = (y === TODAY.getFullYear() && m === TODAY.getMonth()) ? TODAY.getDate() : 1;
+        state.selectedDate = `${prefix}${String(dayToSelect).padStart(2, '0')}`;
+      }
+      saveState();
+      renderSidebarProgress();
+      renderHome();
+      renderHabits();
+      renderJournalDateLabel();
+    }
+
+    function selectDate(iso) {
+      state.selectedDate = iso;
+      const dt = parseISO(iso);
+      state.viewYear = dt.getFullYear();
+      state.viewMonth = dt.getMonth();
+      saveState();
+      renderSidebarProgress();
+      renderHome();
+      renderHabits();
+      renderJournalDateLabel();
+    }
+
+    function toggleSelectedDateComplete() {
+      const iso = state.selectedDate;
+      if (state.completedDays[iso]) {
+        delete state.completedDays[iso];
+        showToast(`${formatShortNoYear(iso)} unchecked`);
+      } else {
+        state.completedDays[iso] = true;
+        showToast(`${formatShortNoYear(iso)} completed!`);
+      }
+      saveState();
+      renderSidebarProgress();
+      renderHome();
+    }
+
+    function computeStreak() {
+      let streak = 0;
+      let cursor = new Date();
+      if (!state.completedDays[toISO(cursor)]) {
+        cursor.setDate(cursor.getDate() - 1);
+      }
+      while (true) {
+        const k = toISO(cursor);
+        if (state.completedDays[k]) {
+          streak++;
+          cursor.setDate(cursor.getDate() - 1);
+        } else break;
+      }
+      return streak;
+    }
+
+    function getAffirmationForDate(iso) {
+      const dayNum = parseISO(iso).getDate();
+      if (state.affirmations && state.affirmations.length) {
+        const idx = (dayNum - 1) % state.affirmations.length;
+        return state.affirmations[idx].text;
+      }
+      return 'My body is strong and my energy is steady.';
+    }
+
+    function getWorkbookForMonth(year, month) {
+      const mk = monthKey(year, month);
+      if (!state.workbooksByMonth[mk]) {
+        state.workbooksByMonth[mk] = makeDefaultWorkbookForMonth(year, month);
+      }
+      return state.workbooksByMonth[mk];
+    }
+
+    function getModuleForDate(iso) {
+      const dt = parseISO(iso);
+      const wb = getWorkbookForMonth(dt.getFullYear(), dt.getMonth());
+      const weekIdx = Math.min(3, Math.floor((dt.getDate() - 1) / 7));
+      return wb.weeks[weekIdx] || wb.weeks[0];
+    }
+
+    function getHabitLogFor(dateISO, habit) {
+      const dayLog = state.habitLogs[dateISO];
+      if (dayLog && dayLog[habit.id]) return dayLog[habit.id];
+      return habit.type === 'counter' ? { current: 0 } : { done: false };
+    }
+
+    function setHabitLogFor(dateISO, habitId, val) {
+      if (!state.habitLogs[dateISO]) state.habitLogs[dateISO] = {};
+      state.habitLogs[dateISO][habitId] = val;
+      saveState();
+    }
+
+    function renderHome() {
+      const firstName = (state.user.name || 'Valeria').split(' ')[0];
+      document.getElementById('welcome-heading').textContent = `Welcome back, ${firstName}.`;
+      document.getElementById('welcome-sub').textContent =
+        `Viewing ${formatMonthYear(state.viewYear, state.viewMonth)} · Selected: ${formatShort(state.selectedDate)}. One checked day at a time.`;
+      document.getElementById('home-affirmation').textContent = `“${getAffirmationForDate(state.selectedDate)}”`;
+
+      document.getElementById('calendar-month-title').textContent = formatMonthYear(state.viewYear, state.viewMonth);
+
+      const isSelectedDone = !!state.completedDays[state.selectedDate];
+      const btn = document.getElementById('toggle-selected-complete-btn');
+      btn.textContent = isSelectedDone
+        ? `✓ ${formatShortNoYear(state.selectedDate)} Completed`
+        : `Mark ${formatShortNoYear(state.selectedDate)} Complete`;
+
+      const mod = getModuleForDate(state.selectedDate);
+      const selDt = parseISO(state.selectedDate);
+      const weekNum = Math.min(4, Math.floor((selDt.getDate() - 1) / 7) + 1);
+      document.getElementById('daily-task-meta').textContent = `Week ${weekNum} · ${mod.week.split('·')[1]?.trim() || 'Focus Module'}`;
+      document.getElementById('daily-task-title').textContent = mod.title;
+
+      const y = state.viewYear;
+      const m = state.viewMonth;
+      const firstDay = new Date(y, m, 1);
+      const startOffset = (firstDay.getDay() + 6) % 7;
+      const gridStart = new Date(y, m, 1 - startOffset);
+
+      const grid = document.getElementById('calendar-grid');
+      grid.innerHTML = '';
+      for (let i = 0; i < 42; i++) {
+        const dt = new Date(gridStart.getFullYear(), gridStart.getMonth(), gridStart.getDate() + i);
+        const iso = toISO(dt);
+        const inCurrentMonth = dt.getMonth() === m && dt.getFullYear() === y;
+
+        const cell = document.createElement('button');
+        cell.type = 'button';
+        cell.className = 'day-cell';
+        if (!inCurrentMonth) cell.classList.add('other-month');
+        if (state.completedDays[iso]) cell.classList.add('done');
+        if (iso === TODAY_ISO) cell.classList.add('today');
+        if (iso === state.selectedDate) cell.classList.add('selected');
+
+        cell.innerHTML = `
+          <span>${dt.getDate()}</span>
+          ${state.completedDays[iso] ? '<span class="mini-check">✓</span>' : ''}
+          ${iso === TODAY_ISO ? '<span class="today-dot"></span>' : ''}
+        `;
+        cell.title = `${formatShort(iso)} — click to select`;
+        cell.addEventListener('click', () => selectDate(iso));
+        grid.appendChild(cell);
+      }
+
+      const totalDays = daysInMonth(y, m);
+      const doneCount = countMonthCompleted(y, m);
+      const focusPrefix = getMonthPrefix(y, m);
+      const focusCount = state.focusHistory.filter(f => (f.dateISO || '').startsWith(focusPrefix)).length;
+      const daysLeft = (y === TODAY.getFullYear() && m === TODAY.getMonth())
+        ? Math.max(0, totalDays - TODAY.getDate())
+        : (new Date(y, m, 1) > TODAY ? totalDays : 0);
+
+      document.getElementById('stat-month-done').textContent = doneCount;
+      document.getElementById('stat-streak').textContent = computeStreak();
+      document.getElementById('stat-focus-month').textContent = focusCount;
+      document.getElementById('stat-month-left').textContent = daysLeft;
+
+      const isToday = state.selectedDate === TODAY_ISO;
+      document.getElementById('selected-day-habits-label').textContent =
+        isToday ? `Today's Habits · ${formatShortNoYear(state.selectedDate)}` : `Habits · ${formatShort(state.selectedDate)}`;
+
+      /* FIX #1: Clean named check-off habit items instead of untitled checkbox boxes */
+      const list = document.getElementById('home-habits-list');
+      list.innerHTML = '';
+      if (!state.habits.length) {
+        list.innerHTML = `<p style="font-size:13px;color:var(--text-muted);padding:8px 0;">No habits yet. Add some in My Habits.</p>`;
+      }
+      state.habits.forEach(h => {
+        const log = getHabitLogFor(state.selectedDate, h);
+        const row = document.createElement('div');
+        row.className = 'habit-mini-row';
+
+        if (h.type === 'counter') {
+          const current = log.current || 0;
+          const full = current >= h.goal;
+          let controlsHtml = '';
+          if (h.goal <= 12) {
+            controlsHtml = `<div class="water-glasses">${Array.from({ length: h.goal }, (_, idx) =>
+              `<button class="glass-btn ${idx < current ? 'filled' : ''}" data-idx="${idx}" title="Set to ${idx + 1}"></button>`
+            ).join('')}</div>`;
+          } else {
+            controlsHtml = `
+              <div class="counter-controls">
+                <button class="mini-btn" data-action="minus">−</button>
+                <span style="font-size:12px;font-weight:600;color:var(--primary);">${current}/${h.goal}</span>
+                <button class="mini-btn" data-action="plus">+</button>
+              </div>`;
+          }
+          row.innerHTML = `
+            <div class="habit-mini-info" style="flex:1;">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                <div>
+                  <div class="habit-name-text">${escapeHtml(h.name)}</div>
+                  <span class="habit-sub-text">${current} of ${h.goal} ${escapeHtml(h.unit || '')}</span>
+                </div>
+                <label class="check-box-label ${full ? 'checked' : ''}">
+                  <input type="checkbox" ${full ? 'checked' : ''} data-counter-toggle />
+                  <span>${escapeHtml(h.name)}</span>
+                </label>
+              </div>
+              ${controlsHtml}
+            </div>
+          `;
+          row.querySelectorAll('.glass-btn').forEach(g => {
+            g.addEventListener('click', () => {
+              const idx = Number(g.dataset.idx);
+              const nextVal = current === idx + 1 ? idx : idx + 1;
+              setHabitLogFor(state.selectedDate, h.id, { current: nextVal });
+              renderHome();
+              renderHabits();
+            });
+          });
+          const minusBtn = row.querySelector('[data-action="minus"]');
+          const plusBtn = row.querySelector('[data-action="plus"]');
+          if (minusBtn) minusBtn.addEventListener('click', () => {
+            setHabitLogFor(state.selectedDate, h.id, { current: Math.max(0, current - 1) });
+            renderHome(); renderHabits();
+          });
+          if (plusBtn) plusBtn.addEventListener('click', () => {
+            setHabitLogFor(state.selectedDate, h.id, { current: Math.min(h.goal, current + 1) });
+            renderHome(); renderHabits();
+          });
+          row.querySelector('[data-counter-toggle]').addEventListener('change', (e) => {
+            setHabitLogFor(state.selectedDate, h.id, { current: e.target.checked ? h.goal : 0 });
+            renderHome(); renderHabits();
+          });
+        } else {
+          /* Named checkbox row — displays habit name directly on the checkbox label */
+          row.innerHTML = `
+            <div class="habit-mini-info" style="flex:1;">
+              <div class="habit-name-text">${escapeHtml(h.name)}</div>
+              <span class="habit-sub-text">Daily check-off</span>
+            </div>
+            <label class="check-box-label ${log.done ? 'checked' : ''}">
+              <input type="checkbox" ${log.done ? 'checked' : ''} />
+              <span>${escapeHtml(h.name)}</span>
+            </label>
+          `;
+          row.querySelector('input[type="checkbox"]').addEventListener('change', (e) => {
+            setHabitLogFor(state.selectedDate, h.id, { done: e.target.checked });
+            renderHome();
+            renderHabits();
+          });
+        }
+        list.appendChild(row);
+      });
+    }
+
+    /* ================= GOALS (FIX #2) ================= */
+    function bindGoalsEvents() {
+      document.getElementById('goal-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const text = document.getElementById('goal-input').value.trim();
+        const category = document.getElementById('goal-cat').value;
+        const targetDate = document.getElementById('goal-date').value || state.selectedDate;
+        if (!text) return;
+        state.goals.unshift({
+          id: 'g' + Date.now(),
+          text,
+          category,
+          targetDate,
+          done: false
+        });
+        document.getElementById('goal-input').value = '';
+        saveState();
+        renderGoals();
+        showToast('Goal added');
+      });
+    }
+
+    function renderGoals() {
+      const dateInput = document.getElementById('goal-date');
+      if (dateInput) {
+        dateInput.value = state.selectedDate || TODAY_ISO;
+      }
+
+      const wrap = document.getElementById('goals-list');
+      wrap.innerHTML = '';
+      if (!state.goals.length) {
+        wrap.innerHTML = `<div class="card" style="color:var(--text-muted);text-align:center;">No goals yet. Add your first monthly milestone above.</div>`;
+        return;
+      }
+      state.goals.forEach(g => {
+        const div = document.createElement('div');
+        div.className = 'goal-card';
+        div.innerHTML = `
+          <div style="display:flex;align-items:center;gap:12px;">
+            <button class="check-circle ${g.done ? 'checked' : ''}">✓</button>
+            <div>
+              <div style="font-weight:600;${g.done ? 'text-decoration:line-through;color:var(--text-muted);' : ''}">
+                ${escapeHtml(g.text)}
+              </div>
+              <div style="font-size:11.5px;color:var(--text-muted);margin-top:4px;">
+                ${escapeHtml(g.category)}
+                ${g.targetDate ? `<span class="date-pill">📅 ${formatShort(g.targetDate)}</span>` : ''}
+              </div>
+            </div>
+          </div>
+          <button class="icon-x" title="Delete goal">✕</button>
+        `;
+        div.querySelector('.check-circle').addEventListener('click', () => {
+          g.done = !g.done; saveState(); renderGoals();
+        });
+        div.querySelector('.icon-x').addEventListener('click', () => {
+          state.goals = state.goals.filter(x => x.id !== g.id);
+          saveState(); renderGoals(); showToast('Goal removed');
+        });
+        wrap.appendChild(div);
+      });
+    }
+
+    /* ================= HABITS VIEW (FIX #3) ================= */
+    const QUICK_HABITS = [
+      { name: 'Sleep 7+ hours', type: 'check' },
+      { name: 'Walk 8,000 steps', type: 'counter', goal: 8000, unit: 'steps' },
+      { name: 'Protein', type: 'counter', goal: 100, unit: 'g' },
+      { name: 'Meditation', type: 'check' },
+      { name: 'Read 10 pages', type: 'check' },
+      { name: 'No spend', type: 'check' },
+      { name: 'Screen-free hour', type: 'check' },
+      { name: 'Stretch', type: 'check' }
+    ];
+
+    function bindHabitsEvents() {
+      const typeSelect = document.getElementById('habit-type');
+      typeSelect.addEventListener('change', () => {
+        const isCounter = typeSelect.value === 'counter';
+        document.getElementById('habit-goal-group').style.display = isCounter ? 'block' : 'none';
+        document.getElementById('habit-unit-group').style.display = isCounter ? 'block' : 'none';
+      });
+
+      document.getElementById('habit-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('habit-name').value.trim();
+        const type = typeSelect.value;
+        if (!name) return;
+        const newHabit = type === 'counter'
+          ? {
+              id: 'h' + Date.now(),
+              name,
+              type: 'counter',
+              goal: Math.max(1, Number(document.getElementById('habit-goal').value) || 8),
+              unit: document.getElementById('habit-unit').value.trim() || 'times'
+            }
+          : { id: 'h' + Date.now(), name, type: 'check' };
+        state.habits.push(newHabit);
+        document.getElementById('habit-name').value = '';
+        saveState();
+        renderHabits();
+        renderHome();
+        showToast(`Habit "${name}" added`);
+      });
+
+      const tabs = ['hab-tab-selected', 'hab-tab-7', 'hab-tab-month'];
+      tabs.forEach(id => {
+        document.getElementById(id).addEventListener('click', () => {
+          tabs.forEach(t => document.getElementById(t).classList.remove('active'));
+          document.getElementById(id).classList.add('active');
+          renderHabits();
+        });
+      });
+    }
+
+    function renderHabits() {
+      /* FIX #3: Display actual current/selected date on the first tab */
+      const selTab = document.getElementById('hab-tab-selected');
+      selTab.textContent = formatShort(state.selectedDate);
+
+      const wrap = document.getElementById('habits-full-list');
+      wrap.innerHTML = '';
+
+      const is7 = document.getElementById('hab-tab-7').classList.contains('active');
+      const isMonth = document.getElementById('hab-tab-month').classList.contains('active');
+
+      if (isMonth) {
+        /* Monthly History Table across the selected month */
+        const y = state.viewYear;
+        const m = state.viewMonth;
+        const totalDays = daysInMonth(y, m);
+        let tableHtml = `
+          <div style="font-size:12.5px;color:var(--text-muted);margin-bottom:8px;">
+            Showing daily habit completions for <strong>${formatMonthYear(y, m)}</strong>
+          </div>
+          <div style="overflow-x:auto;">
+          <table class="history-table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Completed Habits</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+        `;
+        for (let day = 1; day <= totalDays; day++) {
+          const iso = `${y}-${String(m + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+          const completedNames = state.habits.filter(h => {
+            const l = getHabitLogFor(iso, h);
+            return h.type === 'counter' ? (l.current || 0) >= h.goal : !!l.done;
+          }).map(h => h.name);
+
+          const ratio = completedNames.length;
+          const badge = ratio > 0
+            ? `<span class="badge-done">${ratio}/${state.habits.length} done</span>`
+            : `<span class="badge-miss">0/${state.habits.length}</span>`;
+
+          tableHtml += `
+            <tr style="cursor:pointer;" data-day-iso="${iso}">
+              <td><strong>${formatShortNoYear(iso)}</strong></td>
+              <td>${completedNames.length ? escapeHtml(completedNames.join(', ')) : '<span style="color:var(--text-muted);">—</span>'}</td>
+              <td>${badge}</td>
+            </tr>
+          `;
+        }
+        tableHtml += `</tbody></table></div>`;
+        wrap.innerHTML = tableHtml;
+
+        wrap.querySelectorAll('tr[data-day-iso]').forEach(tr => {
+          tr.addEventListener('click', () => {
+            selectDate(tr.dataset.dayIso);
+            document.getElementById('hab-tab-selected').classList.add('active');
+            document.getElementById('hab-tab-month').classList.remove('active');
+            renderHabits();
+          });
+        });
+        renderQuickAdd();
+        return;
+      }
+
+      state.habits.forEach(h => {
+        const log = getHabitLogFor(state.selectedDate, h);
+        const row = document.createElement('div');
+        row.className = 'habit-row';
+
+        let dotsHtml = '';
+        if (is7) {
+          const baseDt = parseISO(state.selectedDate);
+          const dots = [];
+          for (let i = 6; i >= 0; i--) {
+            const dt = new Date(baseDt.getFullYear(), baseDt.getMonth(), baseDt.getDate() - i);
+            const iso = toISO(dt);
+            const l = getHabitLogFor(iso, h);
+            const done = h.type === 'counter' ? (l.current || 0) >= h.goal : !!l.done;
+            dots.push(`<span class="h-dot ${done ? 'done' : ''}" title="${formatShortNoYear(iso)}"></span>`);
+          }
+          dotsHtml = `<div class="habit-dots">${dots.join('')}</div>`;
+        }
+
+        const sub = h.type === 'counter'
+          ? `${log.current || 0} of ${h.goal} ${escapeHtml(h.unit || '')}`
+          : 'Daily check-off';
+
+        row.innerHTML = `
+          <div>
+            <div style="font-weight:600;font-size:14.5px;">${escapeHtml(h.name)}</div>
+            <div style="font-size:11.5px;color:var(--text-muted);margin-top:2px;">${sub}</div>
+            ${dotsHtml}
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <label class="check-box-label ${(h.type === 'counter' ? (log.current || 0) >= h.goal : log.done) ? 'checked' : ''}">
+              <input type="checkbox" ${(h.type === 'counter' ? (log.current || 0) >= h.goal : log.done) ? 'checked' : ''} />
+              <span>${escapeHtml(h.name)}</span>
+            </label>
+            <button class="icon-x" title="Remove habit">✕</button>
+          </div>
+        `;
+        row.querySelector('input[type="checkbox"]').addEventListener('change', (e) => {
+          if (h.type === 'counter') {
+            setHabitLogFor(state.selectedDate, h.id, { current: e.target.checked ? h.goal : 0 });
+          } else {
+            setHabitLogFor(state.selectedDate, h.id, { done: e.target.checked });
+          }
+          renderHabits();
+          renderHome();
+        });
+        row.querySelector('.icon-x').addEventListener('click', () => {
+          state.habits = state.habits.filter(x => x.id !== h.id);
+          saveState();
+          renderHabits();
+          renderHome();
+          showToast('Habit removed');
+        });
+        wrap.appendChild(row);
+      });
+
+      renderQuickAdd();
+    }
+
+    function renderQuickAdd() {
+      const quickWrap = document.getElementById('quick-habits-wrap');
+      quickWrap.innerHTML = '';
+      QUICK_HABITS.forEach(q => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'chip';
+        b.textContent = q.name;
+        b.addEventListener('click', () => {
+          const exists = state.habits.some(h => h.name.toLowerCase() === q.name.toLowerCase());
+          if (exists) { showToast('Already in your habits'); return; }
+          state.habits.push({
+            id: 'h' + Date.now(),
+            name: q.name,
+            type: q.type,
+            goal: q.goal || 1,
+            unit: q.unit || ''
+          });
+          saveState();
+          renderHabits();
+          renderHome();
+          showToast(`Added "${q.name}"`);
+        });
+        quickWrap.appendChild(b);
+      });
+    }
+
+    /* ================= VISION ================= */
+    function bindVisionEvents() {
+      const dropzone = document.getElementById('vision-dropzone');
+      const fileInput = document.getElementById('vision-file');
+
+      dropzone.addEventListener('click', () => fileInput.click());
+      fileInput.addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (file) handleVisionFile(file);
+      });
+      dropzone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        dropzone.style.borderColor = 'var(--primary)';
+      });
+      dropzone.addEventListener('dragleave', () => {
+        dropzone.style.borderColor = '#c9c2dc';
+      });
+      dropzone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropzone.style.borderColor = '#c9c2dc';
+        const file = e.dataTransfer.files[0];
+        if (file && file.type.startsWith('image/')) handleVisionFile(file);
+      });
+      document.getElementById('remove-vision-btn').addEventListener('click', (e) => {
+        e.stopPropagation();
+        state.visionImage = null;
+        saveState();
+        renderVision();
+        showToast('Vision board removed');
+      });
+      document.getElementById('affirmation-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const input = document.getElementById('affirmation-input');
+        const text = input.value.trim();
+        if (!text) return;
+        const colors = ['lavender', 'sage', 'blush'];
+        state.affirmations.push({
+          id: 'a' + Date.now(),
+          text,
+          color: colors[state.affirmations.length % colors.length]
+        });
+        input.value = '';
+        saveState();
+        renderVision();
+        renderHome();
+        showToast('Affirmation pinned');
+      });
+    }
+
+    function handleVisionFile(file) {
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const maxW = 800;
+          const scale = Math.min(1, maxW / img.width);
+          canvas.width = img.width * scale;
+          canvas.height = img.height * scale;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          state.visionImage = canvas.toDataURL('image/jpeg', 0.72);
+          saveState();
+          renderVision();
+          showToast('Vision board updated');
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function renderVision() {
+      const preview = document.getElementById('vision-preview');
+      const placeholder = document.getElementById('vision-placeholder');
+      const removeBtn = document.getElementById('remove-vision-btn');
+      if (state.visionImage) {
+        preview.src = state.visionImage;
+        preview.style.display = 'block';
+        placeholder.style.display = 'none';
+        removeBtn.style.display = 'inline-block';
+      } else {
+        preview.style.display = 'none';
+        placeholder.style.display = 'block';
+        removeBtn.style.display = 'none';
+      }
+
+      const grid = document.getElementById('affirmations-grid');
+      grid.innerHTML = '';
+      state.affirmations.forEach(a => {
+        const note = document.createElement('div');
+        note.className = `sticky-note ${a.color || 'lavender'}`;
+        note.innerHTML = `
+          <div>${escapeHtml(a.text)}</div>
+          <button class="del-note">Remove</button>
+        `;
+        note.querySelector('.del-note').addEventListener('click', () => {
+          state.affirmations = state.affirmations.filter(x => x.id !== a.id);
+          saveState();
+          renderVision();
+          renderHome();
+        });
+        grid.appendChild(note);
+      });
+    }
+
+    /* ================= WORKBOOK (FIX #4: Editable + Month-wise) ================= */
+    function bindWorkbookEvents() {
+      document.getElementById('wb-prev-month').addEventListener('click', () => {
+        let m = state.workbookMonth - 1;
+        let y = state.workbookYear;
+        if (m < 0) { m = 11; y--; }
+        state.workbookMonth = m;
+        state.workbookYear = y;
+        saveState();
+        renderWorkbook();
+      });
+      document.getElementById('wb-next-month').addEventListener('click', () => {
+        let m = state.workbookMonth + 1;
+        let y = state.workbookYear;
+        if (m > 11) { m = 0; y++; }
+        state.workbookMonth = m;
+        state.workbookYear = y;
+        saveState();
+        renderWorkbook();
+      });
+    }
+
+    function renderWorkbook() {
+      document.getElementById('wb-month-title').textContent =
+        formatMonthYear(state.workbookYear, state.workbookMonth);
+      const wb = getWorkbookForMonth(state.workbookYear, state.workbookMonth);
+      const wrap = document.getElementById('workbook-list');
+      wrap.innerHTML = '';
+
+      wb.weeks.forEach((sec, wIdx) => {
+        const card = document.createElement('div');
+        card.className = 'workbook-week';
+
+        const tasksHtml = sec.tasks.map(t => `
+          <div class="workbook-task ${t.done ? 'done' : ''}" data-task-id="${t.id}">
+            <label style="display:flex;align-items:center;gap:10px;cursor:pointer;flex:1;">
+              <input type="checkbox" ${t.done ? 'checked' : ''} style="width:17px;height:17px;accent-color:var(--primary);" />
+              <span class="task-text">${escapeHtml(t.text)}</span>
+            </label>
+            <button class="icon-x" title="Delete task">✕</button>
+          </div>
+        `).join('');
+
+        card.innerHTML = `
+          <div class="workbook-week-head">
+            <div style="flex:1;">
+              <div class="section-label" style="margin-bottom:2px;">${escapeHtml(sec.week)}</div>
+              <input type="text" class="wb-title-input" value="${escapeHtml(sec.title)}"
+                style="font-family:'Instrument Serif',serif;font-size:22px;border:1px solid transparent;background:transparent;width:100%;padding:2px 4px;border-radius:6px;"
+                title="Click to edit week title" />
+            </div>
+          </div>
+          <div class="wb-tasks-container">${tasksHtml}</div>
+          <form class="add-task-inline" data-week-id="${sec.id}">
+            <input type="text" placeholder="Add a new task for this week..." required />
+            <button type="submit" class="btn-pill solid" style="padding:7px 14px;">+ Add Task</button>
+          </form>
+        `;
+
+        // Edit Week Title
+        const titleInput = card.querySelector('.wb-title-input');
+        titleInput.addEventListener('change', () => {
+          sec.title = titleInput.value.trim() || sec.title;
+          saveState();
+          renderHome();
+          showToast('Week title updated');
+        });
+
+        // Toggle task done
+        card.querySelectorAll('.workbook-task input[type="checkbox"]').forEach(cb => {
+          cb.addEventListener('change', () => {
+            const taskId = cb.closest('.workbook-task').dataset.taskId;
+            const task = sec.tasks.find(x => x.id === taskId);
+            if (task) {
+              task.done = cb.checked;
+              saveState();
+              renderWorkbook();
+            }
+          });
+        });
+
+        // Delete task
+        card.querySelectorAll('.workbook-task .icon-x').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const taskId = btn.closest('.workbook-task').dataset.taskId;
+            sec.tasks = sec.tasks.filter(x => x.id !== taskId);
+            saveState();
+            renderWorkbook();
+            showToast('Task deleted');
+          });
+        });
+
+        // Add task inline
+        card.querySelector('.add-task-inline').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const inp = e.target.querySelector('input');
+          const text = inp.value.trim();
+          if (!text) return;
+          sec.tasks.push({ id: 't' + Date.now(), text, done: false });
+          saveState();
+          renderWorkbook();
+          showToast('Task added');
+        });
+
+        wrap.appendChild(card);
+      });
+    }
+
+    /* ================= JOURNAL (FIX #5: Month-wise) ================= */
+    function bindJournalEvents() {
+      document.getElementById('jn-prev-month').addEventListener('click', () => {
+        let m = state.journalMonth - 1;
+        let y = state.journalYear;
+        if (m < 0) { m = 11; y--; }
+        state.journalMonth = m;
+        state.journalYear = y;
+        saveState();
+        renderJournal();
+      });
+      document.getElementById('jn-next-month').addEventListener('click', () => {
+        let m = state.journalMonth + 1;
+        let y = state.journalYear;
+        if (m > 11) { m = 0; y++; }
+        state.journalMonth = m;
+        state.journalYear = y;
+        saveState();
+        renderJournal();
+      });
+
+      document.getElementById('journal-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const text = document.getElementById('journal-text').value.trim();
+        const mood = document.getElementById('journal-mood').value;
+        if (!text) return;
+        const entryDate = state.selectedDate || TODAY_ISO;
+        const dt = parseISO(entryDate);
+        state.journalYear = dt.getFullYear();
+        state.journalMonth = dt.getMonth();
+        state.journal.unshift({
+          id: 'j' + Date.now(),
+          dateISO: entryDate,
+          mood,
+          text
+        });
+        document.getElementById('journal-text').value = '';
+        saveState();
+        renderJournal();
+        showToast('Journal entry saved');
+      });
+    }
+
+    function renderJournalDateLabel() {
+      const isToday = state.selectedDate === TODAY_ISO;
+      const lbl = document.getElementById('journal-date-label');
+      if (lbl) {
+        lbl.textContent = isToday
+          ? `Reflection for Today (${formatShort(state.selectedDate)})`
+          : `Reflection for ${formatShort(state.selectedDate)}`;
+      }
+    }
+
+    function renderJournal() {
+      renderJournalDateLabel();
+      const y = state.journalYear;
+      const m = state.journalMonth;
+      const mk = monthKey(y, m);
+      const monthLabel = formatMonthYear(y, m);
+
+      document.getElementById('jn-month-title').textContent = monthLabel;
+      document.getElementById('journal-month-count-label').textContent = `${monthLabel} Entries`;
+
+      const monthEntries = state.journal.filter(j => (j.dateISO || '').startsWith(mk + '-'));
+      const wrap = document.getElementById('journal-list');
+      wrap.innerHTML = '';
+
+      if (!monthEntries.length) {
+        wrap.innerHTML = `<div class="card" style="color:var(--text-muted);text-align:center;">No journal entries for ${monthLabel} yet.</div>`;
+        return;
+      }
+
+      monthEntries.forEach(j => {
+        const dateLabel = j.dateISO ? formatShort(j.dateISO) : 'Today';
+        const el = document.createElement('div');
+        el.className = 'journal-entry';
+        el.innerHTML = `
+          <div class="meta">
+            <span>${dateLabel} · <strong>${escapeHtml(j.mood)}</strong></span>
+            <button class="icon-x" title="Delete entry">✕</button>
+          </div>
+          <p style="font-size:14.5px;line-height:1.55;">${escapeHtml(j.text)}</p>
+        `;
+        el.querySelector('.icon-x').addEventListener('click', () => {
+          state.journal = state.journal.filter(x => x.id !== j.id);
+          saveState();
+          renderJournal();
+        });
+        wrap.appendChild(el);
+      });
+    }
+
+    /* ================= FOCUS + LOCAL DEVICE MUSIC (FIX #6) ================= */
+    let timerSeconds = 90 * 60;
+    let timerTotal = 90 * 60;
+    let timerInterval = null;
+    let timerRunning = false;
+
+    let audioCtx = null;
+    let activeAudioNodes = [];
+    let currentSound = 'river';
+    let currentPlayingTrackId = null;
+
+    function bindFocusEvents() {
+      document.getElementById('timer-start-btn').addEventListener('click', toggleTimer);
+      document.getElementById('timer-reset-btn').addEventListener('click', resetTimer);
+
+      document.querySelectorAll('#sound-buttons .chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('#sound-buttons .chip').forEach(b => b.classList.remove('active-chip'));
+          btn.classList.add('active-chip');
+          currentSound = btn.dataset.sound;
+          if (timerRunning) startSound(currentSound);
+          else showToast(`Selected sound: ${btn.textContent}`);
+        });
+      });
+
+      document.getElementById('sound-volume').addEventListener('input', (e) => {
+        const vol = parseFloat(e.target.value);
+        activeAudioNodes.forEach(n => {
+          if (n.gain) n.gain.gain.value = vol;
+        });
+      });
+
+      /* Local device audio upload */
+      const musicInput = document.getElementById('local-music-input');
+      const uploadBtn = document.getElementById('upload-music-btn');
+      uploadBtn.addEventListener('click', () => musicInput.click());
+
+      musicInput.addEventListener('change', (e) => {
+        const files = Array.from(e.target.files || []);
+        if (!files.length) return;
+        files.forEach(file => {
+          const id = 'trk_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+          const url = URL.createObjectURL(file);
+          localTrackUrls[id] = url;
+          state.localTracks.push({
+            id,
+            name: file.name.replace(/\.[^/.]+$/, ''),
+            size: Math.round(file.size / 1024) + ' KB'
+          });
+        });
+        saveState();
+        renderFocus();
+        showToast(`${files.length} track(s) added from device`);
+      });
+    }
+
+    function playLocalTrack(trackId) {
+      const player = document.getElementById('local-audio-player');
+      const url = localTrackUrls[trackId];
+      if (!url) {
+        showToast('Re-select file from device to play in this session');
+        return;
+      }
+      if (currentPlayingTrackId === trackId && !player.paused) {
+        player.pause();
+        currentPlayingTrackId = null;
+        renderFocus();
+        return;
+      }
+      player.src = url;
+      player.play().then(() => {
+        currentPlayingTrackId = trackId;
+        renderFocus();
+        showToast('Playing local track');
+      }).catch(() => {
+        showToast('Click play on the audio bar to start');
+        player.style.display = 'block';
+      });
+    }
+
+    function setTimerDuration(mins) {
+      if (timerRunning) return;
+      timerTotal = mins * 60;
+      timerSeconds = mins * 60;
+      updateTimerUI();
+      showToast(`Timer set to ${mins} minutes`);
+    }
+
+    function toggleTimer() {
+      if (!timerRunning) {
+        timerRunning = true;
+        document.getElementById('timer-start-btn').textContent = 'Pause';
+        document.getElementById('timer-status').textContent = 'Focusing';
+        startSound(currentSound);
+        timerInterval = setInterval(() => {
+          if (timerSeconds > 0) {
+            timerSeconds--;
+            updateTimerUI();
+          } else {
+            completeFocusBlock();
+          }
+        }, 1000);
+      } else {
+        timerRunning = false;
+        clearInterval(timerInterval);
+        stopSound();
+        document.getElementById('timer-start-btn').textContent = 'Resume';
+        document.getElementById('timer-status').textContent = 'Paused';
+      }
+    }
+
+    function resetTimer() {
+      timerRunning = false;
+      clearInterval(timerInterval);
+      stopSound();
+      timerSeconds = timerTotal;
+      document.getElementById('timer-start-btn').textContent = 'Start';
+      document.getElementById('timer-status').textContent = 'Ready';
+      updateTimerUI();
+    }
+
+    function completeFocusBlock() {
+      clearInterval(timerInterval);
+      timerRunning = false;
+      stopSound();
+      const task = document.getElementById('focus-task-input').value.trim() || 'Deep focus session';
+      state.focusHistory.unshift({
+        id: 'f' + Date.now(),
+        dateISO: state.selectedDate,
+        task,
+        minutes: Math.round(timerTotal / 60)
+      });
+      saveState();
+      resetTimer();
+      renderFocus();
+      renderHome();
+      showToast('Focus block complete! Well done.');
+    }
+
+    function updateTimerUI() {
+      const m = Math.floor(timerSeconds / 60);
+      const s = timerSeconds % 60;
+      document.getElementById('timer-display').textContent =
+        `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+      const circumference = 2 * Math.PI * 100;
+      const progress = timerSeconds / timerTotal;
+      document.getElementById('timer-progress').style.strokeDashoffset =
+        circumference * (1 - progress);
+    }
+
+    function renderFocus() {
+      document.getElementById('focus-block-count').textContent = state.focusHistory.length;
+      updateTimerUI();
+
+      const histWrap = document.getElementById('focus-history-list');
+      histWrap.innerHTML = '';
+      state.focusHistory.slice(0, 5).forEach(f => {
+        const row = document.createElement('div');
+        row.style.cssText = 'display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px;gap:8px;';
+        const label = f.dateISO ? formatShortNoYear(f.dateISO) : (f.day || '');
+        row.innerHTML = `
+          <span><strong>${escapeHtml(label)}</strong> · ${escapeHtml(f.task)}</span>
+          <span style="color:var(--text-muted);white-space:nowrap;">${f.minutes} min</span>
+        `;
+        histWrap.appendChild(row);
+      });
+
+      /* Render local device music tracks */
+      const listEl = document.getElementById('local-music-list');
+      listEl.innerHTML = '';
+      if (!state.localTracks.length) {
+        listEl.innerHTML = `<div style="font-size:12.5px;color:var(--text-muted);padding:6px 0;">No device tracks added yet.</div>`;
+      }
+      state.localTracks.forEach(trk => {
+        const div = document.createElement('div');
+        div.className = 'local-track-item' + (currentPlayingTrackId === trk.id ? ' playing' : '');
+        div.innerHTML = `
+          <div style="min-width:0;flex:1;">
+            <div style="font-weight:600;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(trk.name)}</div>
+            <div style="font-size:11px;color:var(--text-muted);">${escapeHtml(trk.size || '')}</div>
+          </div>
+          <button class="btn-pill solid" style="padding:5px 12px;font-size:11.5px;">${currentPlayingTrackId === trk.id ? 'Pause' : 'Play'}</button>
+          <button class="icon-x" title="Remove track">✕</button>
+        `;
+        div.querySelector('.btn-pill').addEventListener('click', () => playLocalTrack(trk.id));
+        div.querySelector('.icon-x').addEventListener('click', () => {
+          if (currentPlayingTrackId === trk.id) {
+            const player = document.getElementById('local-audio-player');
+            player.pause();
+            currentPlayingTrackId = null;
+          }
+          if (localTrackUrls[trk.id]) {
+            URL.revokeObjectURL(localTrackUrls[trk.id]);
+            delete localTrackUrls[trk.id];
+          }
+          state.localTracks = state.localTracks.filter(x => x.id !== trk.id);
+          saveState();
+          renderFocus();
+          showToast('Track removed');
+        });
+        listEl.appendChild(div);
+      });
+    }
+
+    function startSound(type) {
+      stopSound();
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const master = audioCtx.createGain();
+        master.gain.value = parseFloat(document.getElementById('sound-volume').value) || 0.4;
+        master.connect(audioCtx.destination);
+
+        if (type === 'brown' || type === 'ocean' || type === 'river') {
+          const bufferSize = audioCtx.sampleRate * 2;
+          const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+          const data = buffer.getChannelData(0);
+          let lastOut = 0;
+          for (let i = 0; i < bufferSize; i++) {
+            const white = Math.random() * 2 - 1;
+            data[i] = (lastOut + 0.02 * white) / 1.02;
+            lastOut = data[i];
+            data[i] *= 3.2;
+          }
+          const source = audioCtx.createBufferSource();
+          source.buffer = buffer;
+          source.loop = true;
+          const filter = audioCtx.createBiquadFilter();
+          filter.type = type === 'river' ? 'bandpass' : 'lowpass';
+          filter.frequency.value = type === 'river' ? 900 : type === 'ocean' ? 420 : 220;
+          filter.Q.value = type === 'river' ? 1.2 : 0.7;
+          source.connect(filter);
+          filter.connect(master);
+          source.start();
+          activeAudioNodes.push({ source, gain: master });
+        } else {
+          const freqs = type === 'pad' ? [174.6, 261.6, 329.6] : [392, 523.25, 659.25];
+          freqs.forEach((f, idx) => {
+            const osc = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.value = f;
+            g.gain.value = 0.12 / (idx + 1);
+            osc.connect(g);
+            g.connect(master);
+            osc.start();
+            activeAudioNodes.push({ source: osc, gain: master });
+          });
+        }
+      } catch (e) {}
+    }
+
+    function stopSound() {
+      activeAudioNodes.forEach(n => { try { n.source.stop(); } catch {} });
+      activeAudioNodes = [];
+    }
+
+    /* ================= UTIL ================= */
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+  </script>
+</body>
+</html>
