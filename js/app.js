@@ -1227,7 +1227,6 @@ function startSound(type) {
     river: 'assets/audio/gentle-river.mp3',
     ocean: 'assets/audio/ocean-waves.mp3',
     brown: 'assets/audio/brown-noise.mp3',
-    pad: 'assets/audio/calm-pad.mp3',
     garden: 'assets/audio/magical-garden.mp3'
   };
   const audio = new Audio(assetMap[type]);
