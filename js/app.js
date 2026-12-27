@@ -91,11 +91,17 @@ function showToast(msg) {
 
 /* ================= FIRESTORE SYNC ================= */
 async function loadUserState(uid, email, fallbackName = '') {
+  let localData = null;
+  try {
+    const raw = localStorage.getItem('rebrand_state_' + uid);
+    if (raw) localData = JSON.parse(raw);
+  } catch {}
+
   try {
     const ref = doc(db, 'users', uid);
     const snap = await Promise.race([
       getDoc(ref),
-      new Promise((_, reject) => setTimeout(() => reject(new Error('Firestore timeout')), 3000))
+      new Promise((_, reject) => setTimeout(() => reject(new Error('Firestore timeout')), 4000))
     ]);
     if (snap.exists()) {
       const data = snap.data();
@@ -106,22 +112,34 @@ async function loadUserState(uid, email, fallbackName = '') {
         user: { ...base.user, ...(data.user || {}) },
         workbooksByMonth: { ...(data.workbooksByMonth || {}) }
       };
+    } else if (localData) {
+      state = { ...getEmptyState(fallbackName || email.split('@')[0], email), ...localData };
     } else {
       state = getEmptyState(fallbackName || email.split('@')[0], email);
       saveState(true);
     }
   } catch (err) {
-    console.error('loadUserState error:', err);
-    state = getEmptyState(fallbackName || email.split('@')[0], email);
+    console.warn('Firestore blocked/unavailable, using local state:', err);
+    state = localData
+      ? { ...getEmptyState(fallbackName || email.split('@')[0], email), ...localData }
+      : getEmptyState(fallbackName || email.split('@')[0], email);
   }
 }
 
 async function saveState(silent = false) {
-  if (!currentUser) return;
+  if (!currentUser || !state) return;
   try {
-    await setDoc(doc(db, 'users', currentUser.uid), state, { merge: true });
+    // Store locally first so mobile/offline always keeps data
+    localStorage.setItem('rebrand_state_' + currentUser.uid, JSON.stringify(state));
+
+    // Try Firestore with a 2s timeout so UI never hangs
+    await Promise.race([
+      setDoc(doc(db, 'users', currentUser.uid), state, { merge: true }),
+      new Promise((_, reject) => setTimeout(() => reject(new Error('Firestore timeout')), 2000)),
+      console.log('Firestore save completed for user:', currentUser.uid)
+    ]);
   } catch (e) {
-    if (!silent) console.error('Firestore save error:', e);
+    if (!silent) console.warn('Firestore save skipped:', e);
   }
 }
 
@@ -1033,6 +1051,7 @@ function bindFocusEvents() {
   document.querySelectorAll('#sound-buttons .chip').forEach(btn =>
     btn.addEventListener('click', () => {
       document.querySelectorAll('#sound-buttons .chip').forEach(b => b.classList.remove('active-chip'));
+      console.log('Selected sound:', btn.dataset.sound);
       btn.classList.add('active-chip');
       currentSound = btn.dataset.sound;
       if (timerRunning) startSound(currentSound);
