@@ -30,6 +30,10 @@ body {
 h1, h2, h3, .serif { font-family: 'Instrument Serif', Georgia, serif; font-weight: 400; letter-spacing: -0.01em; }
 button, input, select, textarea { font-family: inherit; color: inherit; }
 
+/* Prevent horizontal overflow on mobile */
+#app { overflow-x: hidden; }
+input, select, textarea, button { max-width: 100%; }
+
 #splash {
   position: fixed; inset: 0; z-index: 9999; background: var(--bg-app);
   display: flex; flex-direction: column; align-items: center; justify-content: center;
@@ -231,12 +235,109 @@ button, input, select, textarea { font-family: inherit; color: inherit; }
 
 @media (max-width: 960px) {
   #app { grid-template-columns: 1fr; }
-  .sidebar { position: fixed; bottom: 0; left: 0; right: 0; top: auto; z-index: 500; flex-direction: row; align-items: center; padding: 8px 12px; border-right: none; border-top: 1px solid var(--lavender-border); }
+
+  .sidebar {
+    position: fixed;
+    bottom: 0; left: 0; right: 0; top: auto;
+    z-index: 500;
+    flex-direction: row;
+    align-items: center;
+    padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
+    border-right: none;
+    border-top: 1px solid var(--lavender-border);
+  }
   .sidebar-brand, .sidebar-bottom { display: none; }
-  .nav-list { flex-direction: row; overflow-x: auto; width: 100%; gap: 6px; }
-  .nav-item { flex-direction: column; gap: 3px; font-size: 10.5px; padding: 6px 10px; white-space: nowrap; }
-  .main-area { padding: 20px 16px 90px; }
-  .home-grid, .habits-layout, .focus-layout { grid-template-columns: 1fr; }
-  .home-top { flex-direction: column; }
-  .affirmation-box { text-align: left; }
+
+  .nav-list {
+    flex-direction: row;
+    overflow-x: auto;
+    width: 100%;
+    gap: 4px;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .nav-list::-webkit-scrollbar { display: none; }
+
+  .nav-item {
+    flex: 0 0 auto;
+    min-width: 72px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    font-size: 10.5px;
+    padding: 6px 8px;
+    white-space: nowrap;
+  }
+
+  .main-area {
+    padding: 18px 14px 104px;
+  }
+
+  .card {
+    padding: 16px;
+    border-radius: 14px;
+  }
+
+  .page-header {
+    margin-bottom: 16px;
+  }
+  .page-header h1 {
+    font-size: 30px;
+  }
+
+  .home-grid,
+  .habits-layout,
+  .focus-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .home-top {
+    flex-direction: column;
+    gap: 10px;
+  }
+  .affirmation-box {
+    text-align: left;
+    max-width: 100%;
+  }
+
+  /* Goals form stacks cleanly */
+  #goal-form {
+    grid-template-columns: 1fr !important;
+    gap: 12px !important;
+  }
+  #goal-form button[type="submit"] {
+    width: 100%;
+    padding: 12px 16px !important;
+  }
+
+  /* Vision affirmation form stacks cleanly */
+  #affirmation-form {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 10px !important;
+  }
+  #affirmation-form input,
+  #affirmation-form button {
+    width: 100% !important;
+    flex: none !important;
+  }
+
+  .habit-mini-row {
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 480px) {
+  .stats-row {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+  .month-title {
+    font-size: 22px;
+    min-width: 140px;
+  }
+  .cal-header-row {
+    gap: 8px;
+  }
 }
